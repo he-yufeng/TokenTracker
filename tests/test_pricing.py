@@ -74,11 +74,35 @@ def test_current_anthropic_opus():
 
 
 def test_current_anthropic_sonnet():
-    """Claude Sonnet 5: $3 input / $15 output per 1M."""
+    """Claude Sonnet 5: $2 input / $10 output per 1M (legacy tier since 5.5)."""
     cost = estimate_cost("claude-sonnet-5", input_tokens=1000, output_tokens=500)
     assert cost is not None
-    # 1000 * 3.00/1M + 500 * 15.00/1M = 0.003 + 0.0075
-    assert abs(cost - 0.0105) < 0.0001
+    # 1000 * 2.00/1M + 500 * 10.00/1M = 0.002 + 0.005
+    assert abs(cost - 0.007) < 0.0001
+
+
+def test_claude_55_family():
+    """Claude 5.5 generation: Opus $4/$20, Sonnet $2/$10, Haiku $0.10/$0.50."""
+    cost = estimate_cost("claude-opus-5-5", input_tokens=1_000_000, output_tokens=1_000_000)
+    assert cost is not None
+    assert abs(cost - (4.00 + 20.00)) < 0.0001
+    cost = estimate_cost("claude-sonnet-5-5", input_tokens=1_000_000, output_tokens=0)
+    assert cost is not None
+    assert abs(cost - 2.00) < 0.0001
+    cost = estimate_cost("claude-haiku-5-5", input_tokens=1_000_000, output_tokens=1_000_000)
+    assert cost is not None
+    assert abs(cost - (0.10 + 0.50)) < 0.0001
+
+
+def test_claude_fable_and_opus_5():
+    """Fable 5.1: $10/$50; Opus 5: $5/$25 per 1M."""
+    cost = estimate_cost("claude-fable-5-1", input_tokens=100_000, output_tokens=10_000)
+    assert cost is not None
+    # 100_000 * 10/1M + 10_000 * 50/1M = 1.0 + 0.5
+    assert abs(cost - 1.5) < 0.0001
+    cost = estimate_cost("anthropic/claude-opus-5", input_tokens=1_000_000, output_tokens=0)
+    assert cost is not None
+    assert abs(cost - 5.00) < 0.0001
 
 
 def test_current_openai_flagship():

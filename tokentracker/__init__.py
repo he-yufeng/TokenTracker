@@ -1,6 +1,6 @@
 """TokenTracker — drop-in LLM cost tracker. Change one import line, see where your money goes."""
 
-__version__ = "0.2.0"
+__version__ = "0.2.1"
 
 from tokentracker.budgets import (
     Budget,

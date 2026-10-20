@@ -3,7 +3,11 @@
 from __future__ import annotations
 
 # Prices in USD per 1M tokens: (input_cost, output_cost)
-# Updated July 2026. Add new models as needed.
+# Updated October 2026 against the official vendor pages (claude.com/pricing,
+# openai.com/api/pricing): added the Claude 5.5 generation + Fable 5/5.1 and
+# Opus 5, and corrected claude-sonnet-5 to its current legacy-tier price
+# ($2/$10; it launched at $3/$15 and was cut when 5.5 shipped).
+# Add new models as needed.
 MODEL_PRICES: dict[str, tuple[float, float]] = {
     # OpenAI
     "gpt-5.5": (5.00, 30.00),
@@ -19,16 +23,29 @@ MODEL_PRICES: dict[str, tuple[float, float]] = {
     "o1-mini": (1.10, 4.40),
     "o3-mini": (1.10, 4.40),
     # Anthropic
+    "claude-fable-5-1": (10.00, 50.00),
+    "claude-fable-5": (10.00, 50.00),
+    "claude-opus-5-5": (4.00, 20.00),
+    "claude-sonnet-5-5": (2.00, 10.00),
+    # Haiku 5.5 doubles to $0.50/$2.50 for prompts over 100K tokens; the base
+    # rate is what most workloads hit.
+    "claude-haiku-5-5": (0.10, 0.50),
+    "claude-opus-5": (5.00, 25.00),
+    "claude-sonnet-5": (2.00, 10.00),
     "claude-opus-4-8": (5.00, 25.00),
-    "claude-sonnet-5": (3.00, 15.00),
     "claude-opus-4-6": (15.00, 75.00),
     "claude-sonnet-4-6": (3.00, 15.00),
     "claude-haiku-4-5": (0.80, 4.00),
     "claude-3-5-sonnet-20241022": (3.00, 15.00),
     "claude-3-haiku-20240307": (0.25, 1.25),
     # Anthropic via OpenRouter
+    "anthropic/claude-fable-5-1": (10.00, 50.00),
+    "anthropic/claude-opus-5-5": (4.00, 20.00),
+    "anthropic/claude-sonnet-5-5": (2.00, 10.00),
+    "anthropic/claude-haiku-5-5": (0.10, 0.50),
+    "anthropic/claude-opus-5": (5.00, 25.00),
     "anthropic/claude-opus-4-8": (5.00, 25.00),
-    "anthropic/claude-sonnet-5": (3.00, 15.00),
+    "anthropic/claude-sonnet-5": (2.00, 10.00),
     "anthropic/claude-sonnet-4": (3.00, 15.00),
     "anthropic/claude-opus-4-6": (15.00, 75.00),
     "anthropic/claude-haiku-4-5": (0.80, 4.00),
@@ -66,13 +83,13 @@ def _normalize_model_name(model: str) -> str | None:
 
     # Some proxy logs include an extra routing prefix before the provider.
     if cleaned.startswith("openrouter/"):
-        candidates.append(cleaned[len("openrouter/"):])
+        candidates.append(cleaned[len("openrouter/") :])
 
     provider_prefixes = ("openai/", "anthropic/", "google/", "deepseek/", "meta-llama/")
     for candidate in list(candidates):
         for prefix in provider_prefixes:
             if candidate.startswith(prefix):
-                candidates.append(candidate[len(prefix):])
+                candidates.append(candidate[len(prefix) :])
 
     # OpenAI uses a dashed date suffix (gpt-4o-2024-08-06); Anthropic uses a
     # compact one (claude-haiku-4-5-20251001). Strip both to the base model id.

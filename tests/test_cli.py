@@ -35,8 +35,15 @@ def test_export_csv_includes_endpoint_and_tag(tmp_path, monkeypatch):
     db_path = str(tmp_path / "usage.db")
     monkeypatch.setattr(db, "DEFAULT_DB_PATH", db_path)
     log_call(
-        "gpt-4o", 100, 50, 150, 0.25, 500.0,
-        endpoint="https://api.openai.com/v1", tag="checkout-flow", db_path=db_path,
+        "gpt-4o",
+        100,
+        50,
+        150,
+        0.25,
+        500.0,
+        endpoint="https://api.openai.com/v1",
+        tag="checkout-flow",
+        db_path=db_path,
     )
 
     result = CliRunner().invoke(main, ["export", "--format", "csv", "--days", "1"])
@@ -52,8 +59,15 @@ def test_export_json_includes_endpoint_and_tag(tmp_path, monkeypatch):
     db_path = str(tmp_path / "usage.db")
     monkeypatch.setattr(db, "DEFAULT_DB_PATH", db_path)
     log_call(
-        "gpt-4o", 100, 50, 150, 0.25, 500.0,
-        endpoint="https://api.openai.com/v1", tag="checkout-flow", db_path=db_path,
+        "gpt-4o",
+        100,
+        50,
+        150,
+        0.25,
+        500.0,
+        endpoint="https://api.openai.com/v1",
+        tag="checkout-flow",
+        db_path=db_path,
     )
 
     result = CliRunner().invoke(main, ["export", "--format", "json", "--days", "1"])
@@ -508,9 +522,7 @@ def test_budgets_check_fail_on_warn_exits_nonzero_on_warn(tmp_path, monkeypatch)
     from tokentracker.client import log_call
 
     log_call("m", 100, 50, 150, 0.09, 100.0, db_path=db_path)
-    budgets_mod.set_budget(
-        name="tight", limit_usd=0.10, warn_at=0.5, days=1, db_path=db_path
-    )
+    budgets_mod.set_budget(name="tight", limit_usd=0.10, warn_at=0.5, days=1, db_path=db_path)
 
     result = CliRunner().invoke(budgets, ["check"])
     assert result.exit_code == 0  # warn does not fail by default
@@ -524,9 +536,7 @@ def test_budgets_check_fail_on_exceeded_still_exits_zero_when_clean(tmp_path, mo
     monkeypatch.setattr(db, "DEFAULT_DB_PATH", db_path)
     from tokentracker import budgets as budgets_mod
 
-    budgets_mod.set_budget(
-        name="roomy", limit_usd=100.0, warn_at=0.8, days=1, db_path=db_path
-    )
+    budgets_mod.set_budget(name="roomy", limit_usd=100.0, warn_at=0.8, days=1, db_path=db_path)
 
     result = CliRunner().invoke(budgets, ["check", "--fail-on", "warn"])
     assert result.exit_code == 0
