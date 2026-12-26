@@ -10,6 +10,26 @@ def test_known_model():
     assert abs(cost - 0.0075) < 0.0001
 
 
+def test_gpt_5_4_mini():
+    """gpt-5.4-mini was missing while gpt-5.4 was priced (issue #3)."""
+    cost = estimate_cost("gpt-5.4-mini", input_tokens=1_000_000, output_tokens=0)
+    assert cost is not None
+    assert abs(cost - 0.75) < 1e-9
+
+
+def test_gpt_5_4_mini_openrouter_prefix():
+    cost = estimate_cost("openai/gpt-5.4-mini", input_tokens=0, output_tokens=1_000_000)
+    assert cost is not None
+    assert abs(cost - 4.50) < 1e-9
+
+
+def test_gpt_5_4_mini_dated_suffix():
+    """The dashed-date strip must also reach the new entry."""
+    cost = estimate_cost("gpt-5.4-mini-2026-11-01", input_tokens=1_000_000, output_tokens=0)
+    assert cost is not None
+    assert abs(cost - 0.75) < 1e-9
+
+
 def test_unknown_model():
     cost = estimate_cost("some-random-model", input_tokens=1000, output_tokens=500)
     assert cost is None
