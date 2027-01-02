@@ -44,6 +44,16 @@ DEFAULT_DB_PATH = os.environ.get(
     "TOKENTRACKER_DB",
     str(Path.home() / ".tokentracker" / "usage.db"),
 )
+_SQLITE_MAX_INT = 2**63 - 1
+
+
+def _fit_token_count(value: object) -> int:
+    """Keep provider-reported token counts inside SQLite's signed 64-bit range."""
+    try:
+        count = int(value)
+    except (TypeError, ValueError):
+        return 0
+    return max(0, min(count, _SQLITE_MAX_INT))
 
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS calls (
@@ -138,9 +148,9 @@ def log_call(
         (
             time.time(),
             model,
-            input_tokens,
-            output_tokens,
-            total_tokens,
+            _fit_token_count(input_tokens),
+            _fit_token_count(output_tokens),
+            _fit_token_count(total_tokens),
             cost_usd,
             latency_ms,
             endpoint,

@@ -96,6 +96,25 @@ def test_migration_adds_tag_column_to_legacy_db(tmp_path):
     assert tagged[0] == "new"
 
 
+def test_log_call_clamps_token_counts_to_sqlite_range(tmp_path):
+    db_path = str(tmp_path / "test.db")
+    huge = 2**63
+    log_call(
+        model="gpt-4o",
+        input_tokens=huge,
+        output_tokens=-5,
+        total_tokens=huge,
+        cost_usd=0.0,
+        latency_ms=1.0,
+        db_path=db_path,
+    )
+
+    row = get_db(db_path).execute(
+        "SELECT input_tokens, output_tokens, total_tokens FROM calls"
+    ).fetchone()
+    assert row == (2**63 - 1, 0, 2**63 - 1)
+
+
 def test_cost_by_tag_rolls_up_untagged(tmp_path):
     db_path = str(tmp_path / "test.db")
     log_call("gpt-4o", 100, 50, 150, 0.30, 500.0, tag="search", db_path=db_path)

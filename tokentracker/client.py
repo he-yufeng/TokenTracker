@@ -10,6 +10,10 @@ import openai
 from tokentracker.db import log_call
 from tokentracker.pricing import estimate_cost
 
+# Bound a single request so a stalled endpoint cannot block the process forever.
+# Callers can still pass their own timeout to OpenAI/AsyncOpenAI.
+DEFAULT_REQUEST_TIMEOUT = 120.0
+
 
 def _counts_from_usage(usage: Any) -> tuple[int, int, int]:
     inp = getattr(usage, "prompt_tokens", 0) or 0
@@ -223,6 +227,7 @@ class OpenAI(openai.OpenAI):
     """
 
     def __init__(self, **kwargs):
+        kwargs.setdefault("timeout", DEFAULT_REQUEST_TIMEOUT)
         super().__init__(**kwargs)
         self.chat = _TrackedChat(super().chat)
         self.embeddings = _TrackedEmbeddings(super().embeddings)
@@ -332,6 +337,7 @@ class AsyncOpenAI(openai.AsyncOpenAI):
     """Async version. Same drop-in replacement, same tracking."""
 
     def __init__(self, **kwargs):
+        kwargs.setdefault("timeout", DEFAULT_REQUEST_TIMEOUT)
         super().__init__(**kwargs)
         self.chat = _AsyncTrackedChat(super().chat)
         self.embeddings = _AsyncTrackedEmbeddings(super().embeddings)

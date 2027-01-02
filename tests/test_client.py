@@ -4,11 +4,25 @@ from types import SimpleNamespace
 import pytest
 
 from tokentracker.client import (
+    DEFAULT_REQUEST_TIMEOUT,
+    AsyncOpenAI,
+    OpenAI,
     _AsyncTrackedCompletions,
     _AsyncTrackedEmbeddings,
     _TrackedCompletions,
     _TrackedEmbeddings,
 )
+
+
+def test_clients_bound_default_request_timeout():
+    client = OpenAI(api_key="sk-test")
+    assert client.timeout == DEFAULT_REQUEST_TIMEOUT
+
+    custom = OpenAI(api_key="sk-test", timeout=7.5)
+    assert custom.timeout == 7.5
+
+    async_client = AsyncOpenAI(api_key="sk-test")
+    assert async_client.timeout == DEFAULT_REQUEST_TIMEOUT
 
 
 def _chunk(content=None, usage=None, model="gpt-4o"):

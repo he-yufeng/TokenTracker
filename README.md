@@ -40,6 +40,7 @@ pip install toktally
 ```
 
 That's it. Your code works exactly the same, but every call is now logged to a local SQLite database.
+Requests use a 120-second default timeout so a stalled endpoint cannot block forever; pass `timeout=` to `OpenAI` to override it. Oversized or negative provider token counts are clamped before logging so storage cannot fail.
 
 ### 3. See your spending
 
