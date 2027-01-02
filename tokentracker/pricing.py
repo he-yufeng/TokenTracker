@@ -7,12 +7,15 @@ from __future__ import annotations
 # openai.com/api/pricing): added the Claude 5.5 generation + Fable 5/5.1 and
 # Opus 5, and corrected claude-sonnet-5 to its current legacy-tier price
 # ($2/$10; it launched at $3/$15 and was cut when 5.5 shipped).
+# Added gpt-5.4-mini (0.75/4.50) on 2026-12-26 from the model's own OpenAI page:
+# https://developers.openai.com/api/docs/models/gpt-5.4-mini
 # Add new models as needed.
 MODEL_PRICES: dict[str, tuple[float, float]] = {
     # OpenAI
     "gpt-5.5": (5.00, 30.00),
     "gpt-5.4": (2.50, 15.00),
     "gpt-5": (1.25, 10.00),
+    "gpt-5.4-mini": (0.75, 4.50),
     "gpt-5-mini": (0.25, 2.00),
     "gpt-4o": (2.50, 10.00),
     "gpt-4o-mini": (0.15, 0.60),
@@ -52,6 +55,7 @@ MODEL_PRICES: dict[str, tuple[float, float]] = {
     # OpenAI via OpenRouter
     "openai/gpt-5.5": (5.00, 30.00),
     "openai/gpt-5.4": (2.50, 15.00),
+    "openai/gpt-5.4-mini": (0.75, 4.50),
     "openai/gpt-4o": (2.50, 10.00),
     "openai/gpt-4o-mini": (0.15, 0.60),
     # Google
